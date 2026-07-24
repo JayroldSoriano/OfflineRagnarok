@@ -1,24 +1,63 @@
-﻿from: C:/Users/tobyroman/Desktop/RO_Offline/tools/ragexe/2021-11-03_Ragexe_1635926200.exe
+from: C:/Users/tobyroman/Desktop/RO_Offline/tools/ragexe/2021-11-03_Ragexe_1635926200.exe
 to: C:/Users/tobyroman/Desktop/RO_Offline/client/RagexeRE.exe
 
+# ---------------------------------------------------------------------------
+# RO Offline session (v3 - 2026-07-25)
+#
+# ROOT CAUSE of the blank Error dialog (#32770, empty Static):
+#   2010+ clients PUSH a *blank string* as the MessageBox text when the
+#   1rag1/1sak1 launcher argument is missing (see WARP script
+#   Scripts/Patches/CustomMissingLauncherMsg.qjs: "Swap out the blank string
+#   being PUSHed as error message when 1rag1 type parameters are missing").
+#   Every launch so far started the EXE with NO argument -> blank Error -> exit.
+#   Fix = the 'No1and1Arg' patch below (was NEVER in any previous session).
+#
+# Previous builds (see client/RagexeRE.epi) only contained 13 of the intended
+# patches; the console run had failed with "Patches.yml is inaccessible".
+# Run this session with cwd = tools/WARP/WARP-rock_win32 (its own copy of this
+# file), e.g. via tools/REBUILD_CLIENT.bat.
+#
+# CustomItemInfoLub / CustomPrivAirplaneLub were REMOVED on purpose: the stock
+# Sakray paths (System\iteminfo_Sak.lub, System\PrivateAirplane_Sakray.lub)
+# exist in the Akkarin 2023-04-04 pack, so no redirection is needed.
+# ---------------------------------------------------------------------------
+
+inputs:
+    $missingLauncherMsg:
+        data: '4e6f206c61756e636865722061726720636865636b20706173736564202d204e6f31616e6431417267207061746368206d697373696e672e20557365204c41554e43485f524f2e62617400'
+        display: "No launcher arg check passed - No1and1Arg patch missing. Use LAUNCH_RO.bat"
+        type: 10
+
 patches:
+    # --- launcher / environment (root-cause fix first) ---
+    - No1and1Arg
+    - IgnoreAccArg
     - NoFilenameCheck
+    # --- clientinfo / data loading ---
     - RestoreClientInfo
     - DataFolderFirst
+    - CallKoreaClientInfo
     - LoadKrExtSettings
-    - NoPacketEncr
-    - NoEncrForLC
+    - GRFsFromIni
+    - MsgStrings
+    - PlainTextDesc
+    # --- anti-cheat (client dies standalone without these) ---
     - NoGGuard
     - NoHShield
     - NoCDefender
+    # --- network / encryption ---
     - NoLoginEncr
-    - HideBuildInfo
-    - CallKoreaClientInfo
-    - GRFsFromIni
+    - NoPacketEncr
+    - NoEncrForLC
     - EnableDnsSupport
+    # --- cosmetics / QoL ---
+    - HideBuildInfo
     - OpenToServiceSelect
     - FixChatAt
     - NoHourly
     - NoSerialDisplay
     - NoGravityAds
     - NoGravityLogo
+    # --- diagnostic: if the launcher check ever trips again, show a real
+    #     message instead of a blank one ---
+    - CustomMissingLauncherMsg

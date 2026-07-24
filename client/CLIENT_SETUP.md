@@ -156,16 +156,16 @@ client\RO.exe
 ```
 
 ### Step 11 — clientinfo.xml location
-Make sure `clientinfo.xml` is where the patch expects it:
+Our 2021-11-03 client is a **Sakray/RE build**: it reads
+**`client\data\sclientinfo.xml`** through its virtual filesystem (the loose
+`data\` file wins over the GRF copy only when the **Read Data Folder First**
+patch is applied). The repo ships both:
 
-- Usually: `client\clientinfo.xml`
-- Sometimes: `client\data\clientinfo.xml`
+- `client\data\sclientinfo.xml`  ← what the EXE actually reads
+- `client\data\clientinfo.xml`   ← covers a RestoreClientInfo build
 
-If needed, copy:
-
-```
-client\clientinfo.xml  →  client\data\clientinfo.xml
-```
+The root `client\clientinfo.xml` is kept for reference only — the client does
+not read it. `Apply-LanIp.ps1` updates all three automatically.
 
 ---
 
@@ -206,7 +206,15 @@ LAN address for players: 192.168.254.112
 ## Part D — Log in on the host
 
 ### Step 17
-Launch your patched EXE (example: `client\RO.exe`).
+Launch via **`client\LAUNCH_RO.bat`** (sets the working directory and passes the
+`1sak1` launcher token).
+
+> **Why the token:** 2010+ clients that were not patched with WARP's
+> **Disable '1*1' arguments** (`No1and1Arg`) show a **blank Error dialog** and
+> exit when started without a `1rag1`/`1sak1` argument — this was the root
+> cause of the long-standing blank Error here (see `HANDOFF_RETURN.md`).
+> A rebuilt EXE from `tools\REBUILD_CLIENT.bat` no longer needs the token,
+> but the .bat is always the safe way to start.
 
 ### Step 18
 Log in with the GM account:

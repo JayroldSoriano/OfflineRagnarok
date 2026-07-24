@@ -1,41 +1,63 @@
-# WARP patch checklist (do this now)
+# WARP patch checklist (v3 - matches tools\WARP\ro_offline_session.yml)
 
-WARP should be open. Follow these clicks:
+Preferred: run tools\REBUILD_CLIENT.bat (fully automated, console).
+Use the GUI steps below only if the console run fails.
 
 ## 1. Load the client
-1. Click **Browse** / folder icon for the client EXE
-2. Select:
-   `C:\Users\tobyroman\Desktop\RO_Offline\client\2021-11-03_Ragexe_1635926200.exe`
-3. Click **Load** (or equivalent)
+1. Open tools\WARP\WARP-rock_win32\WARP.exe
+2. Load Source:
+   C:\Users\tobyroman\Desktop\RO_Offline\tools\ragexe\2021-11-03_Ragexe_1635926200.exe
 
 ## 2. Select patches
-Click **Select Recommended** first (if available), then make sure these are checked:
 
-Required:
-- Read data folder first
-- Always read msgstringtable.txt
-- Restore the use of clientinfo xml   (OR Customize ClientInfo file ¡æ clientinfo.xml)
-- Disable Map packet encryption
-- Disable Login/Char packet encryption
-- Disable Game Guard
-- Disable HShield
+REQUIRED - root cause of the blank Error dialog:
+- Disable '1*1' arguments            (No1and1Arg)  <-- THE fix. Without it the
+  client shows a BLANK Error box and exits when started without a
+  1rag1/1sak1 argument. This patch was missing from every previous build.
+
+REQUIRED - client dies or misconnects without these:
+- Disable Game Guard                 (NoGGuard)
+- Disable HShield                    (NoHShield)
+- Disable Cheat Defender Game Guard  (NoCDefender)
+- Restore the use of clientinfo xml  (RestoreClientInfo; keep default name)
+- Read data folder first             (DataFolderFirst)
+- Always call SelectKoreaClientInfo()(CallKoreaClientInfo)
+- Always load korea ExternalSettings (LoadKrExtSettings)
+- Enable Multiple GRFs ( INI )       (GRFsFromIni)
+- Disable filename check             (NoFilenameCheck)
+- Disable Login password encryption  (NoLoginEncr)
+- Disable Map packet encryption      (NoPacketEncr)
+- Disable Login/Char packet encryption (NoEncrForLC)
 
 Recommended:
-- Remove gravity ads
-- Restore Login Window
-- Hide build info
-- Enable Multiple GRFs (INI)
-- Use plain text descriptions
+- Ignore '/account:' argument        (IgnoreAccArg)
+- Always read msgstringtable.txt     (MsgStrings)
+- Use plain text descriptions        (PlainTextDesc)
+- Enable DNS support                 (EnableDnsSupport)
+- Hide build info                    (HideBuildInfo)
+- Use 'Opening' for service select   (OpenToServiceSelect)
+- @ Bug fix                          (FixChatAt)
+- Remove Hourly announcement         (NoHourly)
+- Remove serial display              (NoSerialDisplay)
+- Remove gravity ads / logo          (NoGravityAds, NoGravityLogo)
+- Customize missing launcher message (CustomMissingLauncherMsg) - enter any
+  text; this replaces the blank error text with a readable one if the
+  launcher check ever trips again.
 
-Optional:
-- Custom Window Title ¡æ `RO Offline`
+Do NOT select:
+- Customize Iteminfo lub / Customize PrivateAirplane lub - the stock Sakray
+  paths (System\iteminfo_Sak.lub, System\PrivateAirplane_Sakray.lub) exist in
+  the Akkarin 2023-04-04 pack. Redirecting them (e.g. to *_true.lub) was a
+  mistake in earlier sessions.
 
 ## 3. Apply
-1. Set output name to something like: `RO.exe`
-2. Output folder: `C:\Users\tobyroman\Desktop\RO_Offline\client\`
-3. Click **Apply Patches** / **Apply Selected**
-4. Wait until it finishes successfully
+1. Target: C:\Users\tobyroman\Desktop\RO_Offline\client\RagexeRE.exe
+2. Apply Patches; check SkippedPatches.log afterwards
+3. Re-embed the asInvoker manifest:
+   mt.exe -manifest "C:\Users\tobyroman\Desktop\RO_Offline\tools\ro_asinvoker.manifest" -outputresource:"C:\Users\tobyroman\Desktop\RO_Offline\client\RagexeRE.exe;#1"
+   (in PowerShell quote it as "${exe};#1" - ;# starts a comment otherwise)
+4. copy client\RagexeRE.exe client\RO.exe
 
-## 4. Done
-Tell me when the patched `RO.exe` (or similar) appears in the client folder.
-Then we start the server and try logging in.
+## 4. Launch
+Always start via client\LAUNCH_RO.bat (sets cwd + passes 1sak1 token).
+Login: admin / admin

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="euc-kr" ?>
+<clientinfo>
+	<desc>RO Offline LAN</desc>
+	<servicetype>korea</servicetype>
+	<servertype>primary</servertype>
+	<connection>
+		<display>RO Offline</display>
+		<address>127.0.0.1</address>
+		<port>6900</port>
+		<version>55</version>
+		<langtype>1</langtype>
+		<registrationweb></registrationweb>
+		<aid>
+			<admin>2000000</admin>
+		</aid>
+	</connection>
+</clientinfo>

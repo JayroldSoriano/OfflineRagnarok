@@ -11,7 +11,9 @@ server/save/
 client/**/*.grf
 client/**/*.dll
 client/**/*.exe
-client/data/
+client/data/**
+!client/data/clientinfo.xml
+!client/data/sclientinfo.xml
 client/BGM/
 client/AI/
 client/System/

@@ -101,9 +101,12 @@ subnet: 255.0.0.0:127.0.0.1:127.0.0.1
 subnet: 255.255.255.0:${Ip}:${Ip}
 "@ | Set-Content -Path $subnet -Encoding ASCII
 
-    $clientInfo = Join-Path $ClientDir 'clientinfo.xml'
-    if (Test-Path (Split-Path $clientInfo)) {
-        @"
+    # The 2021-11-03 Sakray client reads data\sclientinfo.xml through its
+    # virtual filesystem (loose data\ folder wins over GRF thanks to the
+    # DataFolderFirst patch). data\clientinfo.xml covers a RestoreClientInfo
+    # build; the client-root copy is kept for humans/docs only.
+    if (Test-Path $ClientDir) {
+        $xml = @"
 <?xml version="1.0" encoding="euc-kr" ?>
 <clientinfo>
 	<desc>RO Offline LAN</desc>
@@ -121,7 +124,16 @@ subnet: 255.255.255.0:${Ip}:${Ip}
 		</aid>
 	</connection>
 </clientinfo>
-"@ | Set-Content -Path $clientInfo -Encoding UTF8
+"@
+        $dataDir = Join-Path $ClientDir 'data'
+        if (-not (Test-Path $dataDir)) { New-Item -ItemType Directory -Path $dataDir | Out-Null }
+        foreach ($target in @(
+            (Join-Path $ClientDir 'clientinfo.xml'),
+            (Join-Path $dataDir 'clientinfo.xml'),
+            (Join-Path $dataDir 'sclientinfo.xml')
+        )) {
+            $xml | Set-Content -Path $target -Encoding UTF8
+        }
     }
 
     return $Ip
