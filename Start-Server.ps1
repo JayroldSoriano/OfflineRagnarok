@@ -32,7 +32,7 @@ Write-Host 'RO Offline server is starting.' -ForegroundColor Green
 Write-Host "LAN address for players: $ip" -ForegroundColor Cyan
 Write-Host 'Ports: login 6900 | char 6121 | map 5121 | web 8888'
 Write-Host ''
-Write-Host 'Default GM account: admin / admin'
+Write-Host 'Default GM account: admin / admin1'
 Write-Host 'Or register in-client with: yourname_M  /  password'
 Write-Host ''
 Write-Host 'Share the client folder (with clientinfo.xml pointing to this IP) with LAN players.'

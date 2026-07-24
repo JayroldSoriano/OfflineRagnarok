@@ -1,0 +1,8 @@
+// LAN private server overrides (char)
+server_name: RO Offline
+login_ip: 127.0.0.1
+char_ip: 127.0.0.1
+char_new: yes
+max_connect_user: -1
+pincode_enabled: no
+pincode_force: no

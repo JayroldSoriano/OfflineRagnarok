@@ -1,0 +1,4 @@
+// Allow creating accounts in-game with username_M / username_F
+new_account: yes
+bind_ip: 0.0.0.0
+use_web_auth_token: yes

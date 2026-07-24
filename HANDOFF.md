@@ -1,8 +1,7 @@
-# Handoff ? RO Offline blank Error (updated)
+# Handoff ? post-login ACCESS_VIOLATION (current blocker)
 
-**For:** higher-level agent continuing client work  
-**Return to:** local agent for launch/login verification after your changes  
-**Date:** 2026-07-25 (second handoff ? Akkarin pack tried, still failing)  
+**For:** next agent continuing client/server work  
+**Date:** 2026-07-25 (~02:40 UTC+8)  
 **Workspace:** `C:\Users\tobyroman\Desktop\RO_Offline`  
 **Repo:** `https://github.com/JayroldSoriano/OfflineRagnarok.git` (branch `main`)
 
@@ -10,59 +9,188 @@
 
 ## Goal
 
-Playable offline/LAN RO client that:
+Playable offline/LAN RO:
 
-1. Launches **without** the blank **Error** dialog (`#32770`, empty Static text)
-2. Connects to local rAthena (`PACKETVER 20211103`)
-3. Logs in GM **`admin` / `admin`**
+1. Launch without blank Error ? **DONE**
+2. Login to local rAthena (`PACKETVER 20211103`) ? **partial** (credentials accepted; dies after)
+3. Char select ¡æ map ? **BLOCKED**
 
-**Server side works.** Client launch is the blocker.
-
----
-
-## Critical update since first handoff
-
-### Option A was executed ? still blank Error
-
-User downloaded Akkarin **kRO Full Client 2023-04-04** to:
-
-```text
-C:\Users\tobyroman\Desktop\RO_Offline\kRO_FullClient_20230404\client\
-```
-
-Contents look complete:
-
-| Asset | Present |
-|--------|---------|
-| `data.grf` | Yes ? ~3552 MB |
-| `rdata.grf` | Yes ? ~276 MB |
-| `System\` (30 files) | Yes ? includes `PrivateAirplane_Sakray.lub`, `itemInfo_Sak.lub` |
-| `BGM\`, `skin\`, `DATA.INI` | Yes |
-| Stock `Ragexe.exe` / `RagexeRE.exe` | Yes |
-
-That tree was robocopied into `RO_Offline\client\` (GRFs updated). `clientinfo.xml` restored; WARP-patched **2021-11-03** `RO.exe` rebuilt.
-
-### New verdict (do not rediscover)
-
-| Finding | Evidence |
-|--------|----------|
-| Blank Error is **not** only ¡°incomplete RAG_SETUP¡± | Pristine Akkarin pack (launch from `kRO_FullClient_20230404\client\`) **also** shows blank Error |
-| Stock `Ragexe.exe` (Akkarin) | Alive briefly (~109 MB WS), then `#32770` **Error**, empty Static, exits ~5s |
-| Stock `RagexeRE.exe` (Akkarin) | Same blank Error (needs `asInvoker` or elevation; with asInvoker still Error) |
-| Our patched 2021-11-03 `RO.exe` on full data | Same blank Error (~1.4s) |
-| `CPrivateAirplaneMgr` | Seen earlier on RAG_SETUP data; **not** always the title on Akkarin runs (often just `Error`) |
-
-So the next agent must treat this as: **environment / pack integrity / EXE?data coupling / graphics?init**, not ¡°just get a bigger GRF.¡±
+**GM login:** `admin` / `admin1` (password must be **6+** chars; old `admin`/`admin` is rejected by client)
 
 ---
 
-## What ¡°done¡± looks like
+## Current blocker (do not rediscover)
 
-1. `client\RO.exe` (or chosen Ragexe) ¡æ login/service UI, **no** blank Error  
-2. Login `admin`/`admin` ¡æ char select ¡æ map  
-3. Optional: `@go 0`  
+### Symptom
 
-Leave **`HANDOFF_RETURN.md`** with pack used, PACKETVER, files changed, how to launch, risks.
+After entering login credentials, client crashes:
+
+| Field | Value |
+|--------|--------|
+| Exception | `0xc0000005` ACCESS_VIOLATION |
+| Null | `edx = 0` |
+| Top frames | `0x013b5040` ¡æ `0x00810b51` ¡æ `0x0081314d` ¡æ `0x0089a01b` ¡æ `0x00c52c65` |
+| Stack string | **`127.0.0.1:6900`** (ASCII at `001AECCC`) |
+| Dump footer | `Job : Novice` / `835` |
+| EXE stamp | `0x61823a71` = 2021-11-03 Sakray Ragexe |
+
+Latest dump (user, after pincode skip attempt) is the **same fingerprint** as earlier post-login crashes. Stack still shows `127.0.0.1:6900`.
+
+### What that stack string means
+
+`NoHardCodedAddr` rewrites official TokenAgency host  
+`kro-agency.ragnarok.co.kr:6953` ¡æ **clientinfo address:port** = `127.0.0.1:6900` (login port).
+
+So after login the client still runs an **agency/auth connect path** aimed at login. Login does not speak TokenAgency protocol ¡æ bad/null parse ¡æ AV (`edx=0`).
+
+**PIN screen was a red herring for the root cause.** User once *saw* the PIN UI (with pincode forced), but the persistent dump fingerprint is the agency/`127.0.0.1:6900` path ? not char-select rendering alone.
+
+---
+
+## What is already solved
+
+| Issue | Fix |
+|--------|-----|
+| Blank `#32770` Error (empty Static) | Missing launcher token `1sak1`/`1rag1`. Fix: WARP **`No1and1Arg`** and/or launch via `client\LAUNCH_RO.bat` |
+| Official Gravity agency host in dump | WARP **`NoHardCodedAddr`** (string becomes `127.0.0.1:6900`) |
+| Full client data | Akkarin kRO Full Client 2023-04-04 in `client\` (`data.grf` ~3.5 GB, `rdata.grf`) |
+| Server | rAthena `PACKETVER 20211103`, MariaDB, ports 6900/6121/5121/8888 |
+| Password length | Client requires 6+; GM is `admin`/`admin1` |
+| Signup button closes client | Empty `registrationweb` ? use `_M`/`_F` register or pre-made account |
+
+### WARP patches that **crash this EXE** (never re-enable)
+
+- **`GRFsFromIni`**
+- **`EnableDnsSupport`**
+
+### WARP patches that skip harmlessly
+
+- GG / HackShield / CheatDefender (no GameGuard strings in this Ragexe)
+
+---
+
+## What was tried for post-login AV (and result)
+
+| Attempt | Result |
+|---------|--------|
+| `NoHardCodedAddr` | Agency host fixed in dump; **crash persists** with `127.0.0.1:6900` |
+| `UseOldLogin` + `NoLoginOTP` | Login path changes; **still AV**; idle/launch less stable in some runs |
+| `pincode_enabled: no` + `pincode_force: no` | Stops forcing PIN *create* UI; **crash persists** |
+| Char-server patch: **do not send `0x8b9`** when pincode disabled | Built into current `char-server.exe` (`"skipping 0x8b9"` string present); **crash persists** with same dump |
+| `ExternalSettings_*` AssistAddr ¡æ `127.0.0.1:8888` | Present under `data\luafiles514\...` and `data\Lua Files\...` |
+| `char_ip`/`map_ip` ¡æ `127.0.0.1` for local | Applied for host testing |
+| `use_web_auth_token: yes` | In `login_athena.conf` / import |
+
+**Conclusion:** Redirecting agency to login is insufficient. Need to **skip/NOP the TokenAgency connect** (or point it at a real compatible service), not only rewrite the host string.
+
+---
+
+## Live environment (as of handoff)
+
+### Client
+
+| Item | Value |
+|------|--------|
+| Launch | `client\LAUNCH_RO.bat` (passes `1sak1`) |
+| EXE | `client\RO.exe` ¡ç copy of WARP output `RagexeRE.exe` |
+| Clean source | `tools\ragexe\2021-11-03_Ragexe_1635926200.exe` |
+| Session | `tools\WARP\WARP-rock_win32\ro_offline_session.yml` |
+| Rebuild | `tools\REBUILD_CLIENT.bat` (must `cd` into `WARP-rock_win32`) |
+| asInvoker | `tools\ro_asinvoker.manifest` + SDK `mt.exe` (**x64** kit, not arm64) |
+| `sclientinfo.xml` | `data\sclientinfo.xml` ? Sakray reads this (`CallKoreaClientInfo`) |
+| Backup EXE | `_client_keep\RO.exe` (older; **no** `NoHardCodedAddr` ? still has `kro-agency`) |
+
+**Current `.epi` patches (deployed):**  
+`No1and1Arg`, `IgnoreAccArg`, `NoFilenameCheck`, `DataFolderFirst`, `CallKoreaClientInfo`, `LoadKrExtSettings`, `NoHardCodedAddr`, `MsgStrings`, `PlainTextDesc`, `NoPacketEncr`, `NoEncrForLC`, `HideBuildInfo`, `OpenToServiceSelect`, `FixChatAt`, `NoHourly`, `NoSerialDisplay`, `NoGravityAds`, `NoGravityLogo`, `CustomMissingLauncherMsg`  
+
+**Not in current build:** `UseOldLogin`, `NoLoginOTP`, `GRFsFromIni`, `EnableDnsSupport`
+
+### Server
+
+| Item | Value |
+|------|--------|
+| Start | Prefer starting `*-server.exe` directly if you need fixed `127.0.0.1` IPs ? `START SERVER.bat` runs `Apply-LanIp` and rewrites import IPs to LAN |
+| Import char | `server\conf\import\char_conf.txt` ? `pincode_enabled: no`, `pincode_force: no`, `char_ip: 127.0.0.1` (local) |
+| Import map | `map_ip: 127.0.0.1` (local) |
+| Char binary | **Rebuilt x64 Release** with skip-`0x8b9` when pincode off (`src\char\char_logif.cpp`) |
+| Build note | Servers are **x64**, not Win32. Use `Platform=x64` + `SolutionDir=...\server\` |
+| Web | port `8888`, `AssistAddr = "127.0.0.1:8888"` |
+| DB | MariaDB, user/db `ragnarok` / `ragnarok` |
+
+### Known process hazard
+
+An elevated/stuck `RO.exe` sometimes cannot be killed (`Access denied`). End it in Task Manager before testing, or launch as `RagexeRE.exe` / unique name to avoid testing the wrong EXE.
+
+---
+
+## Diagnose next (ordered)
+
+### 1) Confirm crash is still agency path (30s)
+
+On next dump, check stack ASCII:
+
+- `kro-agency.ragnarok.co.kr` ¡æ `NoHardCodedAddr` missing / wrong EXE
+- `127.0.0.1:6900` ¡æ agency redirected to **login** (current state)
+- `127.0.0.1:8888` ¡æ HTTP AssistAddr path
+- `192.168.x.x` ¡æ LAN char/map handoff
+
+Also: `netstat` during login ? ESTABLISHED to `6900` and/or `6121`?
+
+- Both ¡æ past login into char; crash during post-login UI/agency  
+- Only `6900` ¡æ fail before char  
+- `lastlogin` in DB (`mysql -uragnarok -pragnarok ragnarok -e "SELECT userid,lastlogin,last_ip FROM login WHERE userid='admin'"`)
+
+### 2) Identify who calls with null (`edx=0`)
+
+Same top address `0x013b5040` across dumps ¡æ load EXE in IDA/Ghidra/x64dbg (32-bit! Ragexe is x86):
+
+- Resolve `0x013b5040` and callers `0x00810b51` / sometimes `0x00811926`
+- Find xref to g_auth_host / `%s:%d` / `kro-agency` snprintf site that `NoHardCodedAddr` patches
+- Goal: **NOP the connect/call** after host fill, or return success without socket
+
+### 3) Packet / timing
+
+- Wireshark/RawCap localhost: after login packet, does client open a **second** TCP to `:6900`? (agency)  
+- Char console: does it print `Pincode disabled ? skipping 0x8b9`? If never printed, client may die **before** char auth completes (still on login/agency).
+
+### 4) Rule out char-select asset crash
+
+Only after agency is proven skipped:
+
+- Empty char list vs existing char  
+- Missing `data\` UI/lua for char select  
+- `Job: Novice` / `835` in dump may be Gravity handler defaults ? do not assume map ID 835
+
+---
+
+## Fix next (recommended)
+
+### A ? Primary: skip TokenAgency connect (client)
+
+Do **not** only rewrite host to `127.0.0.1:6900`.
+
+Options:
+
+1. **Custom WARP/hex:** after `NoHardCodedAddr` fill, NOP the function that connects using `g_auth_host` (or force early `ret` / zero the call).
+2. **Replace agency host with invalid + soft-fail:** only works if client handles connect fail without AV (so far it does not).
+3. Re-test **`UseOldLogin`** carefully *after* agency NOP ? alone it did not fix AV; may still help packet choice.
+4. Search WARP/NEMO/community for TokenAgency / `HC_SECOND_PASSWD` / auth-host skip for **2021-11-03 Sakray** specifically.
+
+Keep omitting `GRFsFromIni` + `EnableDnsSupport`.
+
+### B ? Server-side support (secondary)
+
+- Keep pincode off + skip `0x8b9` (already in tree) until PIN UI is proven safe.
+- If agency must speak HTTP: ensure web-server routes match what Sakray expects (likely **not** the same as TokenAgency TCP `:6953`).
+- For LAN friends: restore `Apply-LanIp` advertised IPs; keep `pincode_*` lines in `config.ps1` template (already added).
+
+### C ? Do not do
+
+- Official `Ragnarok.exe` / live patcher  
+- Re-adding `GRFsFromIni` / `EnableDnsSupport`  
+- Assuming ¡°just disable pincode¡± is enough (already disproved)  
+- Building char-server as **Win32** (binaries are **x64**)  
+- Using arm64 `mt.exe` on x64 EXE  
 
 ---
 
@@ -70,169 +198,43 @@ Leave **`HANDOFF_RETURN.md`** with pack used, PACKETVER, files changed, how to l
 
 | Role | Path |
 |------|------|
-| Project root | `C:\Users\tobyroman\Desktop\RO_Offline` |
-| **Akkarin extract (pristine)** | `...\kRO_FullClient_20230404\client\` |
-| Working client | `...\client\` |
-| Launch | `RO.exe` / `RagexeRE.exe` ? **not** official `Ragnarok.exe` START |
-| `clientinfo.xml` | `127.0.0.1:6900`, langtype `1` |
-| Clean 2021-11-03 source | `...\tools\ragexe\2021-11-03_Ragexe_1635926200.exe` |
-| WARP | `...\tools\WARP\WARP-rock_win32\` + `ro_offline_session.yml` |
-| asInvoker | `...\tools\ro_asinvoker.manifest` + `mt.exe` |
-| English pack | `...\tools\ROenglishRE\ROenglishRE-master\` |
-| Old Gravity install | `C:\Gravity\Ragnarok\` (also blank Error) |
-| rsu | `...\tools\rsu\extracted\rsu-kro-rag-lite-x64.exe` |
-| GRF tools | `...\tools\GRFEditor\GrfCL\GrfCL\` |
-| Server start | `START SERVER.bat` |
-| GM | `admin` / `admin` |
-
-### Downloads
-
-- Akkarin MEGA (already used): https://mega.nz/folder/jUsDgRxQ#ttLmLjPY9p9cfU5_ShWVCw  
-- Thread: https://rathena.org/board/topic/106413-kro-full-client-20230404-includes-bgm-rsu/  
-- 2021-11-03 Ragexe: http://nemo.herc.ws/downloads/2021-11-03_Ragexe_1635926200/  
-- OpenSetup: https://nn.ai4rei.net/dev/opensetup/  
-- rsu: https://nn.ai4rei.net/dev/rsu/
+| Root | `C:\Users\tobyroman\Desktop\RO_Offline` |
+| Client | `client\` ? launch `LAUNCH_RO.bat` |
+| WARP session | `tools\WARP\WARP-rock_win32\ro_offline_session.yml` |
+| Rebuild client | `tools\REBUILD_CLIENT.bat` |
+| Char pincode skip | `server\src\char\char_logif.cpp` ¡æ `chlogif_pincode_start` else-branch |
+| Rebuild char | MSBuild `src\char\char-server.vcxproj` `/p:Configuration=Release` `/p:Platform=x64` `/p:SolutionDir=...\server\` |
+| Apply-LanIp | `config.ps1` (rewrites import IPs + clientinfo; keeps pincode off) |
+| Prior blank-Error notes | Old content superseded; see git history if needed |
+| Return doc | Update `HANDOFF_RETURN.md` when fixed |
 
 ---
 
-## Current `client\` snapshot
+## Done criteria
 
-| Item | Status |
-|------|--------|
-| `data.grf` / `rdata.grf` | From Akkarin 2023-04-04 (~3552 / ~276 MB) |
-| `DATA.ini` | `[Data]` `0=rdata.grf` `1=data.grf` |
-| `RO.exe` / `RagexeRE.exe` | WARP-patched **2021-11-03**, asInvoker, ~12.3 MB |
-| `System\PrivateAirplane_*` | Present from Akkarin (+ aliases) |
-| `ExternalSettings` | Written under `data\luafiles514\lua files\service_korea\` and `data\Lua Files\service_korea\` (`AssistAddr=127.0.0.1:8888`) |
-| `clientinfo.xml` | Restored (LAN/offline) |
-| Leftovers from earlier attempts | Possible old `data\` overrides, stubs, `data_bak_*` ? clean carefully |
-
-### WARP session (last direction)
-
-File: `tools\WARP\WARP-rock_win32\ro_offline_session.yml`
-
-Patches typically: `NoFilenameCheck`, `RestoreClientInfo`, `DataFolderFirst`, `LoadKrExtSettings`, packet/GG disables, `CallKoreaClientInfo`, `GRFsFromIni`, `EnableDnsSupport`, `OpenToServiceSelect`, ads/logo off, etc.
-
-After WARP:
-
-```bat
-mt.exe -manifest "...\tools\ro_asinvoker.manifest" -outputresource:"...\client\RagexeRE.exe;#1"
-```
-
-PowerShell must quote `"${exe};#1"` or `;#` is a comment.
-
-`WARP_console.exe -using ro_offline_session.yml` ? `Patches.yml` is resolved under `tools\WARP\` (junctions to `WARP-rock_win32\Patches` etc. already created).
+1. Login `admin`/`admin1` ¡æ **character select** (no AV)  
+2. Create/select char ¡æ enter map  
+3. Dump no longer shows agency/`127.0.0.1:6900` null-deref path  
+4. `HANDOFF_RETURN.md` updated with final patch set + how to launch  
 
 ---
 
-## Reproduce (tester)
+## Quick verify commands
 
 ```powershell
-$dst = "C:\Users\tobyroman\Desktop\RO_Offline\client"
-# Also compare pristine:
-# $dst = "C:\Users\tobyroman\Desktop\RO_Offline\kRO_FullClient_20230404\client"
-Get-Process RO,RagexeRE,Ragexe -EA SilentlyContinue | Stop-Process -Force
-$p = Start-Process "$dst\RO.exe" -WorkingDirectory $dst -PassThru   # or Ragexe.exe on pristine
-Start-Sleep 3
-# Fail: MainWindowTitle 'Error', class #32770, Static text empty
+# Patches in deployed epi
+$t = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$pwd\client\RO.epi"))
+$t.Contains('NoHardCodedAddr'); $t.Contains('No1and1Arg'); $t.Contains('UseOldLogin')
+
+# Char-server skip patch present
+([Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$pwd\server\char-server.exe"))).Contains('skipping 0x8b9')
+
+# Ports
+netstat -an | findstr "6900 6121 5121 8888"
 ```
 
-Success: real login/game window; process stays up.
-
 ---
 
-## Recommended plan for the higher agent
+## One-line summary for next agent
 
-### 1) Prove pack integrity (first)
-
-- Confirm MEGA extract is complete (compare sizes/file counts to Akkarin thread expectations).
-- Re-extract if needed; test **only** from `kRO_FullClient_20230404\client\` with stock EXE before touching WARP.
-- Run **OpenSetup** once (windowed, basic renderer) ? blank Error can be a silent gfx/init failure with empty resource string.
-
-### 2) Diagnostics that were not finished
-
-- **ProcMon / last-file-before-Error** on Ragexe (highest value next step).
-- Compatibility: Win8 / admin / disable fullscreen optimizations.
-- Temporarily rename `GameGuard.des` / HShield (GG diffs already on our hexed EXE).
-- Confirm no leftover `data\` folder overrides poisoning DataFolderFirst builds.
-- Dump whether Error is Invalid Exe / missing GRF / lua ? titles sometimes `CPrivateAirplaneMgr` on older data.
-
-### 3) Client strategy options
-
-**A ? Keep PACKETVER 20211103**
-
-- Prefer a full pack **closer to late 2021** if Akkarin 2023-04 refuses all EXEs.
-- Or fix why even Akkarin stock EXE errors (env/gfx/integrity), then attach hexed 20211103.
-
-**B ? Match 2023 data (likely)**
-
-- Pick a Ragexe near **2023-04** (or date Akkarin¡¯s included EXE actually is).
-- Set `#define PACKETVER YYYYMMDD` in `server\src\custom\defines_pre.hpp`, rebuild Release\|x64.
-- WARP recommended diffs; `clientinfo` + `AssistAddr`; do not use Gravity launcher.
-
-**C ? rsu on pack** (risky)
-
-- Pack already includes `rsu-kro-rag-lite.exe`. Full live update ¡æ 2025+ data ¡æ forces B and may hit new GRF `/compat` issues.
-
-### 4) Airplane / System notes (if CPrivateAirplaneMgr returns)
-
-- Live path often `System\PrivateAirplane_Sakray.lub`.
-- English `PrivateAirplane.lub` `main()` fails if maps/items unknown ¡æ use era-matched file or stub `main` returning `true`.
-- `CustomPrivAirplaneLub` may append a string without retargeting the live path ? prefer hex/replace or correct file on disk.
-
----
-
-## Do / don¡¯t
-
-**Do**
-
-- Launch only private EXE; keep server up for login tests  
-- Prefer ProcMon / OpenSetup / PACKETVER realign over more blind WARP on broken launches  
-- Write `HANDOFF_RETURN.md` when handing back  
-
-**Don¡¯t**
-
-- Run official `Ragnarok.exe` START (live patches)  
-- Assume blank Error = UAC only  
-- Commit `*.grf` / full `kRO_FullClient_*` into git (gitignored; huge)  
-- Force-push  
-
----
-
-## Return package
-
-Create `HANDOFF_RETURN.md`:
-
-```text
-Pack used:
-PACKETVER / Ragexe date:
-Root cause of blank Error (if found):
-Files changed:
-Rebuild server? (yes/no + how):
-How to launch:
-Expected result:
-Notes / risks:
-```
-
-Local agent checklist after return:
-
-1. Kill old client processes  
-2. `START SERVER.bat` if needed  
-3. Launch documented EXE with cwd = client folder  
-4. Confirm no blank Error; else capture title/class/children  
-5. Try `admin`/`admin`  
-
----
-
-## Related
-
-- `client\CLIENT_SETUP.md` ? setup + Akkarin link  
-- `README.md`, `tools\README.md`  
-- Transcript: `6871d89d-ad80-4993-a37a-73b3815e9ad6`  
-- Prior handoff commit: `2ef716b`
-
----
-
-## One-line summary
-
-**Akkarin 2023-04 full data is on disk and still blank-Errors even with stock Ragexe ? find why the EXE dies (gfx/integrity/era), or switch PACKETVER + matching Ragexe; then hand back for login verification.**
+**Blank Error is fixed; post-login AV remains. Stack `127.0.0.1:6900` = TokenAgency redirected onto login by `NoHardCodedAddr`. Skipping pincode/`0x8b9` did not help. Next fix: NOP/skip the agency connect itself on the 2021-11-03 Sakray client, then retest char select.**

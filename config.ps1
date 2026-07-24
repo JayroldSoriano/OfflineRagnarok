@@ -84,6 +84,9 @@ login_ip: 127.0.0.1
 char_ip: $Ip
 char_new: yes
 max_connect_user: -1
+// 2021-11-03 Sakray PIN setup UI access-violates — keep pincode off
+pincode_enabled: no
+pincode_force: no
 "@ | Set-Content -Path $char -Encoding ASCII
 
     @"
@@ -132,9 +135,11 @@ subnet: 255.255.255.0:${Ip}:${Ip}
             (Join-Path $dataDir 'clientinfo.xml'),
             (Join-Path $dataDir 'sclientinfo.xml')
         )) {
-            $xml | Set-Content -Path $target -Encoding UTF8
+            $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+            [IO.File]::WriteAllText($target, $xml.TrimStart() + "`r`n", $utf8NoBom)
         }
     }
 
     return $Ip
 }
+

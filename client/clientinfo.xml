@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="euc-kr" ?>
+<?xml version="1.0" encoding="euc-kr" ?>
 <clientinfo>
 	<desc>RO Offline LAN</desc>
 	<servicetype>korea</servicetype>
@@ -15,4 +15,3 @@
 		</aid>
 	</connection>
 </clientinfo>
-

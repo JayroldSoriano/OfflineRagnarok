@@ -221,7 +221,7 @@ Log in with the GM account:
 
 | Username | Password |
 |----------|----------|
-| `admin`  | `admin`  |
+| `admin`  | `admin1`  |
 
 ### Step 19
 Create a character and enter the game.
@@ -316,6 +316,6 @@ Then they log in with that username/password (no `_M` / `_F` suffix).
 
 | Account | Password | Notes |
 |---------|----------|--------|
-| `admin` | `admin` | GM (group 99) |
+| `admin` | `admin1` | GM (group 99) — password must be **6+** characters |
 | `name_M` | any | Auto-creates male account |
 | `name_F` | any | Auto-creates female account |

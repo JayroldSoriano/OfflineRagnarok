@@ -45,7 +45,9 @@ if not exist "%CLIENT%\RagexeRE.exe" (
 
 echo === [4/6] Verifying critical patches inside client\RagexeRE.epi...
 set MISSING=
-for %%P in (No1and1Arg NoGGuard NoCDefender DataFolderFirst RestoreClientInfo GRFsFromIni LoadKrExtSettings) do (
+REM Note: GRFsFromIni + EnableDnsSupport crash this 2021-11-03 Sakray EXE (AV) — do not require them.
+REM NoGGuard/NoHShield/NoCDefender validate-skip on this EXE (no GG strings) — harmless.
+for %%P in (No1and1Arg DataFolderFirst LoadKrExtSettings NoPacketEncr) do (
     findstr /C:"%%P" "%CLIENT%\RagexeRE.epi" >nul 2>&1
     if errorlevel 1 set "MISSING=!MISSING! %%P"
 )
@@ -76,7 +78,7 @@ echo.
 echo Done. Next steps:
 echo   1. "%ROOT%\START SERVER.bat"   (if not already running)
 echo   2. "%CLIENT%\LAUNCH_RO.bat"    (starts RO.exe with cwd + 1sak1 token)
-echo   3. Login admin / admin
+echo   3. Login admin / admin1  (password must be 6+ characters)
 echo.
 echo If a dialog appears now, it will have REAL text (CustomMissingLauncherMsg)
 echo instead of the old blank one - report that text back.

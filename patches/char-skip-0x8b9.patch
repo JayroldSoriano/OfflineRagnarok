@@ -1,0 +1,18 @@
+﻿diff --git a/src/char/char_logif.cpp b/src/char/char_logif.cpp
+index 4971293..5e76c5f 100644
+--- a/src/char/char_logif.cpp
++++ b/src/char/char_logif.cpp
+@@ -79,8 +79,11 @@ void chlogif_pincode_start(int32 fd, struct char_session_data* sd){
+ 		}
+ 	}else{
+ 		// PIN code system disabled
+-		//ShowInfo("Pincode is disabled.\n");
+-		chclif_pincode_sendstate( fd, *sd, PINCODE_OK );
++		// Do NOT send HC_SECOND_PASSWD_LOGIN (0x8b9).
++		// On 2021-11-03 Sakray the pincode/char-select transition
++		// access-violates when this packet is processed; skipping it
++		// lets the already-sent char list drive the UI instead.
++		ShowInfo("Pincode disabled ΓÇö skipping 0x8b9 for AID %d\n", sd->account_id);
+ 	}
+ }
+ #endif
