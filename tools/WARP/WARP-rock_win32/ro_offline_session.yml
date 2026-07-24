@@ -15,6 +15,14 @@ patches:
     - CallKoreaClientInfo
     - LoadKrExtSettings
     - NoHardCodedAddr
+    # Post-login AV fix: this Sakray build defaults to OTP/TokenAgency login
+    # (UILoginOTPWnd). NoHardCodedAddr only *redirects* g_auth_host to
+    # 127.0.0.1:6900 - the client then speaks the agency/OTP protocol to
+    # rAthena's plain login server and null-derefs (edx=0). NoLoginOTP makes
+    # UILoginWnd send the classic login message instead, so no agency connect
+    # happens at all. Keep NoHardCodedAddr too (stops any stray official-host
+    # contact once OTP is off).
+    - NoLoginOTP
     - MsgStrings
     - PlainTextDesc
     - NoPacketEncr

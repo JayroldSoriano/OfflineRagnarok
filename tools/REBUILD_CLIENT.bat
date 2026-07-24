@@ -47,15 +47,17 @@ echo === [4/6] Verifying critical patches inside client\RagexeRE.epi...
 set MISSING=
 REM Note: GRFsFromIni + EnableDnsSupport crash this 2021-11-03 Sakray EXE (AV) — do not require them.
 REM NoGGuard/NoHShield/NoCDefender validate-skip on this EXE (no GG strings) — harmless.
-for %%P in (No1and1Arg DataFolderFirst LoadKrExtSettings NoPacketEncr) do (
+REM NoLoginOTP is the post-login AV fix (skips OTP/TokenAgency login) — if it is
+REM missing, the client will crash after entering credentials (edx=0, stack 127.0.0.1:6900).
+for %%P in (No1and1Arg DataFolderFirst LoadKrExtSettings NoPacketEncr NoLoginOTP NoHardCodedAddr) do (
     findstr /C:"%%P" "%CLIENT%\RagexeRE.epi" >nul 2>&1
     if errorlevel 1 set "MISSING=!MISSING! %%P"
 )
 if defined MISSING (
     echo [WARN] These patches are NOT recorded in the .epi:%MISSING%
-    echo        No1and1Arg missing = blank Error will return. Others: see
-    echo        %WARPDIR%\SkippedPatches.log for the reason ^(a patch that
-    echo        does not apply to this client date is skipped harmlessly^).
+    echo        No1and1Arg missing  = blank Error returns.
+    echo        NoLoginOTP missing  = post-login ACCESS_VIOLATION returns.
+    echo        See %WARPDIR%\SkippedPatches.log for why a patch was skipped.
 ) else (
     echo [OK] All critical patches present.
 )

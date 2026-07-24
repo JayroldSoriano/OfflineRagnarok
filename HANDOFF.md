@@ -1,3 +1,9 @@
+> **UPDATE 2026-07-25 (higher agent):** Candidate fix applied â€” WARP
+> **`NoLoginOTP`** added to the session (skips the OTP/TokenAgency login that
+> this build defaults to, which is what null-derefs against rAthena's plain
+> login server). Rebuild with `tools\REBUILD_CLIENT.bat` and retest login.
+> Full write-up + next-step (web-auth-token) diagnostics in **`HANDOFF_RETURN.md`**.
+
 # Handoff ? post-login ACCESS_VIOLATION (current blocker)
 
 **For:** next agent continuing client/server work  
@@ -13,7 +19,7 @@ Playable offline/LAN RO:
 
 1. Launch without blank Error ? **DONE**
 2. Login to local rAthena (`PACKETVER 20211103`) ? **partial** (credentials accepted; dies after)
-3. Char select ¡æ map ? **BLOCKED**
+3. Char select ï¿½ï¿½ map ? **BLOCKED**
 
 **GM login:** `admin` / `admin1` (password must be **6+** chars; old `admin`/`admin` is rejected by client)
 
@@ -29,7 +35,7 @@ After entering login credentials, client crashes:
 |--------|--------|
 | Exception | `0xc0000005` ACCESS_VIOLATION |
 | Null | `edx = 0` |
-| Top frames | `0x013b5040` ¡æ `0x00810b51` ¡æ `0x0081314d` ¡æ `0x0089a01b` ¡æ `0x00c52c65` |
+| Top frames | `0x013b5040` ï¿½ï¿½ `0x00810b51` ï¿½ï¿½ `0x0081314d` ï¿½ï¿½ `0x0089a01b` ï¿½ï¿½ `0x00c52c65` |
 | Stack string | **`127.0.0.1:6900`** (ASCII at `001AECCC`) |
 | Dump footer | `Job : Novice` / `835` |
 | EXE stamp | `0x61823a71` = 2021-11-03 Sakray Ragexe |
@@ -39,9 +45,9 @@ Latest dump (user, after pincode skip attempt) is the **same fingerprint** as ea
 ### What that stack string means
 
 `NoHardCodedAddr` rewrites official TokenAgency host  
-`kro-agency.ragnarok.co.kr:6953` ¡æ **clientinfo address:port** = `127.0.0.1:6900` (login port).
+`kro-agency.ragnarok.co.kr:6953` ï¿½ï¿½ **clientinfo address:port** = `127.0.0.1:6900` (login port).
 
-So after login the client still runs an **agency/auth connect path** aimed at login. Login does not speak TokenAgency protocol ¡æ bad/null parse ¡æ AV (`edx=0`).
+So after login the client still runs an **agency/auth connect path** aimed at login. Login does not speak TokenAgency protocol ï¿½ï¿½ bad/null parse ï¿½ï¿½ AV (`edx=0`).
 
 **PIN screen was a red herring for the root cause.** User once *saw* the PIN UI (with pincode forced), but the persistent dump fingerprint is the agency/`127.0.0.1:6900` path ? not char-select rendering alone.
 
@@ -77,8 +83,8 @@ So after login the client still runs an **agency/auth connect path** aimed at lo
 | `UseOldLogin` + `NoLoginOTP` | Login path changes; **still AV**; idle/launch less stable in some runs |
 | `pincode_enabled: no` + `pincode_force: no` | Stops forcing PIN *create* UI; **crash persists** |
 | Char-server patch: **do not send `0x8b9`** when pincode disabled | Built into current `char-server.exe` (`"skipping 0x8b9"` string present); **crash persists** with same dump |
-| `ExternalSettings_*` AssistAddr ¡æ `127.0.0.1:8888` | Present under `data\luafiles514\...` and `data\Lua Files\...` |
-| `char_ip`/`map_ip` ¡æ `127.0.0.1` for local | Applied for host testing |
+| `ExternalSettings_*` AssistAddr ï¿½ï¿½ `127.0.0.1:8888` | Present under `data\luafiles514\...` and `data\Lua Files\...` |
+| `char_ip`/`map_ip` ï¿½ï¿½ `127.0.0.1` for local | Applied for host testing |
 | `use_web_auth_token: yes` | In `login_athena.conf` / import |
 
 **Conclusion:** Redirecting agency to login is insufficient. Need to **skip/NOP the TokenAgency connect** (or point it at a real compatible service), not only rewrite the host string.
@@ -92,7 +98,7 @@ So after login the client still runs an **agency/auth connect path** aimed at lo
 | Item | Value |
 |------|--------|
 | Launch | `client\LAUNCH_RO.bat` (passes `1sak1`) |
-| EXE | `client\RO.exe` ¡ç copy of WARP output `RagexeRE.exe` |
+| EXE | `client\RO.exe` ï¿½ï¿½ copy of WARP output `RagexeRE.exe` |
 | Clean source | `tools\ragexe\2021-11-03_Ragexe_1635926200.exe` |
 | Session | `tools\WARP\WARP-rock_win32\ro_offline_session.yml` |
 | Rebuild | `tools\REBUILD_CLIENT.bat` (must `cd` into `WARP-rock_win32`) |
@@ -129,20 +135,20 @@ An elevated/stuck `RO.exe` sometimes cannot be killed (`Access denied`). End it 
 
 On next dump, check stack ASCII:
 
-- `kro-agency.ragnarok.co.kr` ¡æ `NoHardCodedAddr` missing / wrong EXE
-- `127.0.0.1:6900` ¡æ agency redirected to **login** (current state)
-- `127.0.0.1:8888` ¡æ HTTP AssistAddr path
-- `192.168.x.x` ¡æ LAN char/map handoff
+- `kro-agency.ragnarok.co.kr` ï¿½ï¿½ `NoHardCodedAddr` missing / wrong EXE
+- `127.0.0.1:6900` ï¿½ï¿½ agency redirected to **login** (current state)
+- `127.0.0.1:8888` ï¿½ï¿½ HTTP AssistAddr path
+- `192.168.x.x` ï¿½ï¿½ LAN char/map handoff
 
 Also: `netstat` during login ? ESTABLISHED to `6900` and/or `6121`?
 
-- Both ¡æ past login into char; crash during post-login UI/agency  
-- Only `6900` ¡æ fail before char  
+- Both ï¿½ï¿½ past login into char; crash during post-login UI/agency  
+- Only `6900` ï¿½ï¿½ fail before char  
 - `lastlogin` in DB (`mysql -uragnarok -pragnarok ragnarok -e "SELECT userid,lastlogin,last_ip FROM login WHERE userid='admin'"`)
 
 ### 2) Identify who calls with null (`edx=0`)
 
-Same top address `0x013b5040` across dumps ¡æ load EXE in IDA/Ghidra/x64dbg (32-bit! Ragexe is x86):
+Same top address `0x013b5040` across dumps ï¿½ï¿½ load EXE in IDA/Ghidra/x64dbg (32-bit! Ragexe is x86):
 
 - Resolve `0x013b5040` and callers `0x00810b51` / sometimes `0x00811926`
 - Find xref to g_auth_host / `%s:%d` / `kro-agency` snprintf site that `NoHardCodedAddr` patches
@@ -188,7 +194,7 @@ Keep omitting `GRFsFromIni` + `EnableDnsSupport`.
 
 - Official `Ragnarok.exe` / live patcher  
 - Re-adding `GRFsFromIni` / `EnableDnsSupport`  
-- Assuming ¡°just disable pincode¡± is enough (already disproved)  
+- Assuming ï¿½ï¿½just disable pincodeï¿½ï¿½ is enough (already disproved)  
 - Building char-server as **Win32** (binaries are **x64**)  
 - Using arm64 `mt.exe` on x64 EXE  
 
@@ -202,7 +208,7 @@ Keep omitting `GRFsFromIni` + `EnableDnsSupport`.
 | Client | `client\` ? launch `LAUNCH_RO.bat` |
 | WARP session | `tools\WARP\WARP-rock_win32\ro_offline_session.yml` |
 | Rebuild client | `tools\REBUILD_CLIENT.bat` |
-| Char pincode skip | `server\src\char\char_logif.cpp` ¡æ `chlogif_pincode_start` else-branch |
+| Char pincode skip | `server\src\char\char_logif.cpp` ï¿½ï¿½ `chlogif_pincode_start` else-branch |
 | Rebuild char | MSBuild `src\char\char-server.vcxproj` `/p:Configuration=Release` `/p:Platform=x64` `/p:SolutionDir=...\server\` |
 | Apply-LanIp | `config.ps1` (rewrites import IPs + clientinfo; keeps pincode off) |
 | Prior blank-Error notes | Old content superseded; see git history if needed |
@@ -212,8 +218,8 @@ Keep omitting `GRFsFromIni` + `EnableDnsSupport`.
 
 ## Done criteria
 
-1. Login `admin`/`admin1` ¡æ **character select** (no AV)  
-2. Create/select char ¡æ enter map  
+1. Login `admin`/`admin1` ï¿½ï¿½ **character select** (no AV)  
+2. Create/select char ï¿½ï¿½ enter map  
 3. Dump no longer shows agency/`127.0.0.1:6900` null-deref path  
 4. `HANDOFF_RETURN.md` updated with final patch set + how to launch  
 
