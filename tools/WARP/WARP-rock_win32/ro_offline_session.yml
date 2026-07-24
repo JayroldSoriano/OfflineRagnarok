@@ -4,6 +4,7 @@ to: C:/Users/tobyroman/Desktop/RO_Offline/client/RagexeRE.exe
 patches:
     - NoFilenameCheck
     - RestoreClientInfo
+    - DataFolderFirst
     - LoadKrExtSettings
     - NoPacketEncr
     - NoEncrForLC
@@ -13,6 +14,7 @@ patches:
     - NoLoginEncr
     - HideBuildInfo
     - CallKoreaClientInfo
+    - GRFsFromIni
     - EnableDnsSupport
     - OpenToServiceSelect
     - FixChatAt
