@@ -1,0 +1,36 @@
+﻿from: C:/Users/tobyroman/Desktop/RO_Offline/tools/ragexe/2021-11-03_Ragexe_1635926200.exe
+to: C:/Users/tobyroman/Desktop/RO_Offline/client/RagexeRE.exe
+
+inputs:
+    $newPrivAirplane:
+        data: '53797374656d5c50726976617465416972706c616e655f747275652e6c756200'
+        display: "System\\PrivateAirplane_true.lub"
+        type: 10
+    $newItemInfo:
+        data: '53797374656d5c6974656d496e666f5f747275652e6c756200'
+        display: "System\\itemInfo_true.lub"
+        type: 10
+
+patches:
+    - NoFilenameCheck
+    - RestoreClientInfo
+    - DataFolderFirst
+    - LoadKrExtSettings
+    - NoPacketEncr
+    - NoEncrForLC
+    - NoGGuard
+    - NoHShield
+    - NoCDefender
+    - NoLoginEncr
+    - HideBuildInfo
+    - CallKoreaClientInfo
+    - GRFsFromIni
+    - EnableDnsSupport
+    - CustomPrivAirplaneLub
+    - CustomItemInfoLub
+    - OpenToServiceSelect
+    - FixChatAt
+    - NoHourly
+    - NoSerialDisplay
+    - NoGravityAds
+    - NoGravityLogo

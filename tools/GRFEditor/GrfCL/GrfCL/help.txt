@@ -1,0 +1,5 @@
+#Error : An exception has been thrown
+#Error : Given command line : GrfCL.exe  -help 
+#Error : Command being executed : -help 
+#Exception : The handle is invalid.
+

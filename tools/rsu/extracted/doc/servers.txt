@@ -1,0 +1,189 @@
+====================================================================
+RagnarokOnline Patcher Lite
+(c) 2009-2026 Ai4rei/AN
+
+====================================================================
+
+== List of recognized official servers =============================
+
+- Arabic RO (aRO)
+    - Status:   Closed, as of 31st January 2013
+    - Region:   UAE
+    - Variants: RAG
+    - Support:  2.0.0 ~ 2.4.1
+    - Website:  http://ro.tahadi.com/
+
+- Brazilian RO (bRO)
+    - Status:   Closed, as of 30th July 2026
+    - Region:   Brazil
+    - Variants: RAG
+    - Support:  1.2.0 SE ~ 4.10.1
+    - Website:  https://playragnarokonlinebr.com/
+
+- Chinese RO (cRO SDO)
+    - Status:   Closed
+    - Region:   China
+    - Variants: -
+    - Support:  No, v1 patcher in use
+
+- Chinese RO (cRO Kunlun)
+    - Status:   Closed, as of 19th February 2016
+    - Region:   China
+    - Variants: -
+    - Support:  No, custom patch system
+    - Website:  http://ro.kunlun.com/index.html
+
+- Chinese RO (cRO Zhaouc)
+    - Status:   Working, NOT listed as official server by Gravity
+    - Region:   China
+    - Variants: RAG
+    - Support:  No
+    - Website:  https://ro.zhaouc.com/
+
+- European RO (euRO)
+    - Status:   Closed, as of 30th September 2010
+    - Region:   EU
+    - Variants: RAG
+    - Support:  1.0.1 ~ 1.4.4
+    - Website:  http://www.euro-ro.net/
+
+- European RO (ROPrime 4game Innova)
+    - Status:   Working
+    - Region:   EU
+    - Variants: RAG
+    - Support:  No
+    - Website:  https://eu.4game.com/roprime/
+
+- French RO (fRO)
+    - Status:   Closed, as of 12th August 2019
+    - Region:   France, EU
+    - Variants: RAG
+    - Support:  Yes, as of 2.0.0
+    - Website:  http://www.ragnarokeurope.com/
+
+- International RO (iRO)
+    - Status:   Working
+    - Region:   USA (partial? region-lock)
+    - Variants: RAG
+    - Support:  Yes, as of 2.0.0 (except 4.2.2 ~ 4.3.0), SAK, FREE, CLASSIC until 2.4.25, RESTART 2.4.17 ~ 2.4.25 (closed as of 11th July 2019)
+    - Website:  http://www.playragnarok.com/
+
+- Indian RO (inRO)
+    - Status:   Closed
+    - Region:   India (region-lock)
+    - Variants: -
+    - Support:  No
+
+- Indonesian RO (idRO)
+    - Status:   Unknown, NOT listed as official server by Gravity
+    - Region:   Indonesia (region-lock)
+    - Variants: RAG, SAK
+    - Support:  2.4.7 ~ 2.4.25
+    - Website:  http://ragnarok.lytogame.com/
+
+- Indonesian RO (idRO GNJoy)
+    - Status:   Working
+    - Region:   Indonesia (region-lock)
+    - Variants: RAG
+    - Support:  No
+    - Website:  https://ro.gnjoy.id/
+
+- Japanese RO (jRO)
+    - Status:   Working
+    - Region:   Japan
+    - Variants: RAG, URDR
+    - Support:  Yes, as of 1.2.0 SE
+    - Website:  http://ragnarokonline.gungho.jp/
+
+- Korean RO (kRO)
+    - Status:   Working
+    - Region:   Korea (partial region-lock)
+    - Variants: RAG, SAK (TEST), ZERO
+    - Support:  Yes, as of 1.0.0, with community-contributed mirrors as of 2.4.5, RE until 4.1.1 (gone as of after 22nd October 2021), SAK TEST 4.1.4 (as of 3rd November 2021 until 17th November 2021)
+    - Website:  http://ro.gnjoy.com/
+
+- Latin America RO (RO LATAM)
+    - Status:   Working
+    - Region:   Latin America
+    - Variants: RAG
+    - Support:  Yes, as of 4.6.0
+    - Website:  http://ro.gnjoylatam.com/
+
+- Malaysia RO (eRO/myRO)
+    - Status:   Closed
+    - Region:   Malaysia (region-lock)
+    - Variants: RAG, FREE
+    - Support:  2.2.0 ~ 2.4.4 (eRO), No (myRO)
+    - Website:  http://ro.gameflier.com.my/
+
+- Philippines RO (pRO Level Up! Games)
+    - Status:   Closed
+    - Region:   Philippines
+    - Variants: RAG, SAK
+    - Support:  1.4.0 ~ 2.4.4
+    - Website:  http://ragnarok.levelupgames.ph/
+
+- Philippines RO (phRO Electronics Extreme)
+    - Status:   Closed, as of 3rd February 2022
+    - Region:   Philippines
+    - Variants: RAG
+    - Support:  2.4.17-4.1.4
+    - Website:  http://roextreme.com/
+
+- Philippines/Malaysia/Singapore RO (GGH)
+    - Status:   Closed, as of 31st July 2026
+    - Region:   SEA, CIS (EU and USA are explicitly banned)
+    - Variants: RAG
+    - Support:  No
+    - Website:  https://www.gnjoy.asia/
+
+- Russian RO (rRO/ruRO)
+    - Status:   Closed, as of 16th November 2015
+    - Region:   Russia
+    - Variants: RAG
+    - Support:  1.3.0 ~ 2.4.1, custom patch system
+    - Website:  http://www.raggame.ru/
+
+- Russian RO (ROPrime 4game)
+    - Status:   Working
+    - Region:   Russia
+    - Variants: RAG
+    - Support:  No
+    - Website:  https://ru.4game.com/roprime/
+
+- Thai RO (tRO/thRO)
+    - Status:   Closed, as of 30th June 2016
+    - Region:   Thailand
+    - Variants: RAG
+    - Support:  1.4.0 ~ 2.4.4
+    - Website:  http://ragnarok.playpark.com/
+
+- Thai RO (thRO GNJoy)
+    - Status:   Working
+    - Region:   Thailand, CIS (EU and USA are explicitly banned)
+    - Variants: RAG
+    - Support:  No
+    - Website:  https://ro.gnjoy.in.th/
+
+- Taiwan RO (twRO GameFlier)
+    - Status:   Closed, as of 31st May 2016
+    - Region:   Taiwan
+    - Variants: RAG, FREE, ALL
+    - Support:  2.2.0 ~ 2.4.10
+    - Website:  http://ro.gameflier.com/
+
+- Taiwan RO (twRO GNJoy)
+    - Status:   Working
+    - Region:   Taiwan
+    - Variants: RAG, ZERO
+    - Support:  Yes, as of 2.4.11, SAK until 2.4.18 (region-lock), ZERO as of 4.10.0
+    - Website:  http://ro.gnjoy.com.tw/
+
+- Vietnam RO (vnRO VTC)
+    - Status:   Working
+    - Region:   Vietnam
+    - Variants: RAG
+    - Support:  No
+    - Website:  https://ro.vtcgame.vn/
+
+======================================================= 2026-02-21 =

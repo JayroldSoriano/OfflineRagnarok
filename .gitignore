@@ -1,0 +1,19 @@
+# Local ignore — keep secrets / build junk out of any future git repo
+server/.vs/
+server/*.exe
+server/*.pdb
+server/*.ilk
+server/*.exp
+server/*.lib
+server/log/
+server/save/
+*.zip
+client/**/*.grf
+client/**/*.dll
+client/**/*.exe
+client/data/
+client/BGM/
+client/AI/
+client/System/
+!client/clientinfo.xml
+!client/CLIENT_SETUP.md

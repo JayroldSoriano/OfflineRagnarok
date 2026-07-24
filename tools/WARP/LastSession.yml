@@ -1,0 +1,16 @@
+from: "C:/Users/tobyroman/Desktop/RO_Offline/tools/ragexe/2021-11-03_Ragexe_1635926200.exe"
+to: "C:/Users/tobyroman/Desktop/RO_Offline/client/RagexeRE.exe"
+patches:
+    - CallKoreaClientInfo
+    - LoadKrExtSettings
+    - HideBuildInfo
+    - NoFilenameCheck
+    - EnableDnsSupport
+    - NoPacketEncr
+    - NoEncrForLC
+    - OpenToServiceSelect
+    - FixChatAt
+    - NoHourly
+    - NoSerialDisplay
+    - NoGravityAds
+    - NoGravityLogo

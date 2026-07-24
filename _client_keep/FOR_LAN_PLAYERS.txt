@@ -1,0 +1,21 @@
+RO Offline — for players on your Wi‑Fi
+=====================================
+
+Step by step
+------------
+
+1. Get the full client folder from the host (USB / shared folder).
+2. Open clientinfo.xml in Notepad.
+3. Find the line that looks like:
+      <address>192.168.254.112</address>
+4. Change that number to the host PC's LAN IP
+   (ask the host — it is printed when they run START SERVER.bat).
+5. Save the file.
+6. Make sure you are on the same Wi‑Fi as the host.
+7. Ask the host to start the server (START SERVER.bat) and wait until it is ready.
+8. Launch the patched Ragnarok EXE in this folder.
+9. Log in with an account the host gave you, OR register with:
+      yourname_M   + password   (male)
+      yourname_F   + password   (female)
+
+You must be on the same network as the host. Internet play is not configured.

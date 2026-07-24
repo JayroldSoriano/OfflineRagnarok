@@ -1,0 +1,41 @@
+# WARP patch checklist (do this now)
+
+WARP should be open. Follow these clicks:
+
+## 1. Load the client
+1. Click **Browse** / folder icon for the client EXE
+2. Select:
+   `C:\Users\tobyroman\Desktop\RO_Offline\client\2021-11-03_Ragexe_1635926200.exe`
+3. Click **Load** (or equivalent)
+
+## 2. Select patches
+Click **Select Recommended** first (if available), then make sure these are checked:
+
+Required:
+- Read data folder first
+- Always read msgstringtable.txt
+- Restore the use of clientinfo xml   (OR Customize ClientInfo file ¡æ clientinfo.xml)
+- Disable Map packet encryption
+- Disable Login/Char packet encryption
+- Disable Game Guard
+- Disable HShield
+
+Recommended:
+- Remove gravity ads
+- Restore Login Window
+- Hide build info
+- Enable Multiple GRFs (INI)
+- Use plain text descriptions
+
+Optional:
+- Custom Window Title ¡æ `RO Offline`
+
+## 3. Apply
+1. Set output name to something like: `RO.exe`
+2. Output folder: `C:\Users\tobyroman\Desktop\RO_Offline\client\`
+3. Click **Apply Patches** / **Apply Selected**
+4. Wait until it finishes successfully
+
+## 4. Done
+Tell me when the patched `RO.exe` (or similar) appears in the client folder.
+Then we start the server and try logging in.
